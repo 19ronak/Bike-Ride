@@ -1,0 +1,584 @@
+<html lang="en-us"><script src="https://pygame-web.github.io/cdn/0.9.3/pythons.js" type=module id="site" data-python="python3.12" data-LINES=42 data-COLUMNS=132 data-os="vtx,snd,gui" async defer>#<!--
+
+print("""
+Loading Bike Ride: Pixel Highway from bike-ride-pixel-highway.apk
+    Pygbag Version : 0.9.3
+    Template Version : 0.9.3
+    Python  : 3.12
+    CDN URL : https://pygame-web.github.io/cdn/0.9.3/
+    Screen  : 1280x720
+    Title   : Bike Ride: Pixel Highway
+    Folder  : bike-ride-pixel-highway
+    Authors : pgw
+    SPDX-License-Identifier: cookiecutter.spdx
+
+""")
+
+import sys
+import asyncio
+import platform
+import json
+from pathlib import Path
+
+# do not rename
+async def custom_site():
+    import embed
+    platform.document.body.style.background = "#121314"
+
+    platform.window.transfer.hidden = true
+    platform.window.canvas.style.visibility = "visible"
+
+
+    bundle = "bike-ride-pixel-highway"
+
+    # the C or js loader could do that but be explicit.
+    appdir = Path(f"/data/data/{bundle}") # /data/data/bike-ride-pixel-highway
+    appdir.mkdir()
+
+
+    # unpack filesystem from compressed archive into work dir
+    if platform.window.location.host.find('.itch.zone')>0:
+        import zipfile
+        async with platform.fopen("bike-ride-pixel-highway.apk", "rb") as archive:
+            with zipfile.ZipFile(archive) as zip_ref:
+                zip_ref.extractall(appdir.as_posix())
+    else:
+        import tarfile
+        async with platform.fopen("bike-ride-pixel-highway.tar.gz", "rb") as archive:
+            tar = tarfile.open(fileobj=archive, mode="r:gz")
+            tar.extractall(path=appdir.as_posix(), filter='tar')
+            tar.close()
+
+    # preloader will change to work dir and prepend it to sys.path
+    platform.run_main(PyConfig, loaderhome= appdir / "assets", loadermain=None)
+
+
+    # Wait at most 90 seconds for bundled assets and WebAssembly modules.
+    for _startup_tick in range(900):
+        if embed.counter() >= 0:
+            break
+        await asyncio.sleep(.1)
+    else:
+        try:
+            platform.window.BikeRideLoader.fail("The game files did not finish loading. Check your connection and reload.")
+        except Exception:
+            pass
+        return
+
+    main = appdir / "assets" / "main.py"
+
+    # TODO: test for window.webkitAudioContext and block aio loop until gesture if accessing media manager play
+    # before a gesture is recorded ( touch or click )
+
+    # This game does not use audio or video; never block startup on a media gesture.
+
+    # start async top level machinery if not started and add a console in any case if requested.
+    await TopLevel_async_handler.start_toplevel(platform.shell, console=window.python.config.debug)
+
+    # now that apk is mounted we have access to font cache
+    # but we need to fill __file__/__name__ that are not yet set
+    __import__(__name__).__file__ = main
+
+
+    def ui_callback(pkg):
+        platform.window.infobox.innerText = f"installing {pkg}"
+
+    try:
+        await shell.source(main, callback=ui_callback)
+    except Exception as startup_error:
+        try:
+            platform.window.BikeRideLoader.fail("The game failed while starting. Reload the page and try again.")
+        except Exception:
+            pass
+        print("Bike Ride startup failed:", startup_error)
+        return
+
+    # if you don't reach that step
+    # your main.py has an infinite sync loop somewhere !
+
+    platform.window.infobox.style.display = "none"
+    platform.window.config.gui_divider = 1
+    platform.window.window_resize()
+    print("default.tmpl: done")
+
+    shell.interactive()
+
+try:
+    asyncio.run(custom_site())
+except Exception as startup_error:
+    try:
+        platform.window.BikeRideLoader.fail("The game could not initialize. Reload the page and try again.")
+    except Exception:
+        pass
+    print("Bike Ride bootstrap failed:", startup_error)
+
+
+
+
+
+
+
+
+
+
+
+
+# BEGIN BLOCK
+#
+# now this is the html part you can (and should) customize
+# It is not mandatory : pygame-script when it reads the first line (also called
+# shebang ) of above code create absolute minimal widget set
+# required for running with default rules
+#
+# do not alter that comment block it is separating python code from html code
+# =============================================================================
+# --></script><head><!--
+//=============================================================================
+//
+//
+//
+//
+//
+//
+//
+
+    {%- if cookiecutter.comment != "" -%}
+{{cookiecutter.comment}}
+    {% endif %}
+
+--><script type="application/javascript">
+// END BLOCK
+
+
+
+// this dict is available under PyConfig.config from __main__
+
+config = {
+    xtermjs : "1" ,
+    _sdl2 : "canvas",
+    user_canvas : 0,
+    user_canvas_managed : 0,
+    gui_divider : 2,
+    ume_block : 0,
+    can_close : 0,
+    archive : "bike-ride-pixel-highway",
+    gui_debug : 2,
+    cdn : "https://pygame-web.github.io/cdn/0.9.3/",
+    autorun : 0,
+    PYBUILD : "3.12",
+    fb_ar   :  1.77,
+    fb_width : "1280",
+    fb_height : "720"
+}
+
+function show_infobox() {
+    infobox.style.display = "block";
+
+    // Measure box
+    const w = infobox.offsetWidth;
+    const h = infobox.offsetHeight;
+
+    // Center in viewport
+    const left = (window.innerWidth - w) / 2;
+    const top = (window.innerHeight - h) / 2;
+
+    infobox.style.left = left + "px";
+    infobox.style.top = top + "px";
+}
+
+</script>
+
+    <title>Bike Ride: Pixel Highway</title>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+
+
+    <link rel="icon" type="image/png" href="favicon.png" sizes="16x16">
+
+    <style>
+        #status {
+            display: inline-block;
+            vertical-align: top;
+            margin-top: 20px;
+            margin-left: 30px;
+            font-weight: bold;
+            color: rgb(120, 120, 120);
+        }
+
+        #progress {
+            height: 20px;
+            width: 300px;
+        }
+
+        #infobox {
+            position: fixed; /* center relative to viewport */
+            background: green;
+            color: blue;
+            font-weight: bold;
+            padding: 12px 24px;
+ /*           display: none; */
+            z-index: 999999;
+        }
+        div.emscripten { text-align: center; }
+        div.emscripten_border { border: 1px solid black; }
+        div.thick_border { border: 4px solid black; }
+
+        /* the canvas *must not* have any border or padding, or mouse coords will be wrong */
+        /* average size of droid screen 470dp x 320dp  */
+        canvas.emscripten {
+            touch-action: none;
+            image-rendering: pixelated;
+            border: 0px none;
+            background-color: transparent;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+
+            padding: 0;
+            margin: 0 auto;
+
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+
+        body {
+            font-family: arial;
+            margin: 0;
+            padding: none;
+            background-color:powderblue;
+        }
+
+        .topright{
+           position:absolute;
+           top:0px;
+           right:0px;
+        }
+
+        .bottomright {
+            position:absolute;
+            top: 40%;
+            right: 0px;
+        }
+
+        .center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .trinfo{
+           position: relative;
+           right: 0px;
+           border: 1px solid black;
+        }
+
+        .framed{
+           position: relative;
+           top: 150px;
+           right: 10px;
+           border: 1px solid black;
+        }
+    </style>
+
+    <script>
+/*
+        if (navigator.serviceWorker)
+            navigator.serviceWorker.register("https://pygame-web.github.io/cdn/0.9.3/pygbag0.9.3.js")
+        else
+            console.warn("Service workers not supported")
+*/
+    </script>
+
+    <script src="https://pygame-web.github.io/cdn/0.9.3//browserfs.min.js"></script>
+
+
+<style id="bike-ride-mobile-style">
+  html, body {
+    width: 100%; height: 100%; min-height: 100%; margin: 0; padding: 0;
+    overflow: hidden; background: #121314; touch-action: none;
+    overscroll-behavior: none; -webkit-text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none;
+  }
+  canvas.emscripten {
+    width: 100vw !important; height: 100vh !important; height: 100dvh !important;
+    object-fit: contain; image-rendering: pixelated; touch-action: none;
+  }
+  #infobox {
+    box-sizing: border-box; min-width: 230px; max-width: min(88vw, 520px);
+    padding: 20px 24px; border: 2px solid #ffd337; background: #211b16;
+    color: #f1ede1; text-align: center; line-height: 1.45; font: 600 16px/1.45 Arial, sans-serif;
+    box-shadow: 0 10px 36px #000a; border-radius: 8px; z-index: 1000000;
+  }
+  #infobox::before {
+    content: ""; display: block; width: 28px; height: 28px; margin: 0 auto 12px;
+    border: 4px solid #5a4c31; border-top-color: #ffd337; border-radius: 50%;
+    animation: bike-ride-spin .8s linear infinite;
+  }
+  #infobox.error { border-color: #e45a4e; }
+  #infobox.error::before {
+    content: "!"; width: 30px; height: 30px; border: 0; color: #e45a4e;
+    font: 800 28px/30px Arial, sans-serif; animation: none;
+  }
+  #infobox button {
+    display: block; margin: 14px auto 0; padding: 10px 18px; border: 2px solid #ffd337;
+    background: #30271d; color: #ffd337; font: 700 15px Arial, sans-serif;
+    cursor: pointer; touch-action: manipulation;
+  }
+  #fullscreen-toggle {
+    position: fixed; z-index: 10000; top: max(10px, env(safe-area-inset-top));
+    left: 50%; transform: translateX(-50%); width: 42px; height: 36px;
+    border: 2px solid #8f7430; border-radius: 4px; background: #211b16dd;
+    color: #ffd337; font: 700 22px/1 Arial, sans-serif; cursor: pointer;
+    touch-action: manipulation; opacity: .86;
+  }
+  #fullscreen-toggle:active { transform: translateX(-50%) scale(.94); }
+  @keyframes bike-ride-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #infobox::before { animation-duration: 2s; } }
+</style>
+
+<script id="bike-ride-loader">
+(function () {
+  let ready = false;
+  let failed = false;
+  const timeoutId = window.setTimeout(function () {
+    if (!ready && !failed) fail("Game startup timed out. Check your connection and reload the page.");
+  }, 90000);
+
+  function box() { return document.getElementById("infobox"); }
+  function fail(message) {
+    if (ready) return;
+    failed = true;
+    const panel = box();
+    if (!panel) return;
+    panel.classList.add("error");
+    panel.setAttribute("role", "alert");
+    panel.textContent = message || "The game could not start. Reload the page and try again.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Reload game";
+    retry.addEventListener("click", function () { window.location.reload(); });
+    panel.appendChild(retry);
+    panel.style.display = "block";
+  }
+  window.BikeRideLoader = {
+    status: function (message) {
+      if (ready || failed || !box()) return;
+      box().textContent = message;
+      box().style.display = "block";
+    },
+    ready: function () {
+      if (ready) return;
+      ready = true;
+      window.clearTimeout(timeoutId);
+      document.body.classList.add("game-ready");
+      const panel = box();
+      if (panel) panel.style.display = "none";
+    },
+    fail: fail
+  };
+
+  function fitFramebuffer() {
+    if (typeof config !== "undefined") {
+      const width = Math.max(320, window.innerWidth || 900);
+      const height = Math.max(320, window.innerHeight || 700);
+      config.fb_ar = width / height;
+      config.fb_width = String(Math.round(width));
+      config.fb_height = String(Math.round(height));
+    }
+    if (typeof window_resize === "function") window_resize();
+  }
+  fitFramebuffer();
+  window.addEventListener("resize", fitFramebuffer, { passive: true });
+  window.addEventListener("orientationchange", function () { window.setTimeout(fitFramebuffer, 150); }, { passive: true });
+  window.addEventListener("error", function (event) {
+    if (!ready && event && event.message) fail("A browser error stopped the game from starting. Reload the page to try again.");
+  });
+  window.addEventListener("unhandledrejection", function () {
+    if (!ready) fail("A startup file could not be loaded. Check your connection and reload the page.");
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const canFullscreen = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+    if (!canFullscreen) return;
+    const button = document.createElement("button");
+    button.id = "fullscreen-toggle";
+    button.type = "button";
+    button.title = "Toggle fullscreen";
+    button.setAttribute("aria-label", "Toggle fullscreen");
+    button.textContent = "⛶";
+    button.addEventListener("click", async function () {
+      try {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } else if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        } else if (document.documentElement.webkitRequestFullscreen) {
+          document.documentElement.webkitRequestFullscreen();
+        }
+        window.setTimeout(fitFramebuffer, 100);
+      } catch (error) {
+        button.title = "Fullscreen is unavailable in this browser";
+      }
+    });
+    document.body.appendChild(button);
+  });
+})();
+</script>
+
+</head>
+
+<body>
+
+    <div id="transfer" align=center>
+<!--        <div class="spinner" id='spinner'></div> -->
+        <div class="emscripten" id="status">Downloading...</div>
+        <div class="emscripten">
+            <progress value="0" max="100" id="progress"></progress>
+        </div>
+    </div>
+
+
+
+    <canvas class="emscripten" id="canvas"
+width="1px"
+height="1px"
+    oncontextmenu="event.preventDefault()" tabindex=1>
+    </canvas>
+
+    <canvas class="emscripten" id="canvas3d"
+width="1280px"
+height="720px"
+    oncontextmenu="event.preventDefault()" tabindex=1 hidden>
+    </canvas>
+
+    <div id="infobox" role="status" aria-live="polite">Loading, please wait ...</div>
+
+    <div id=html></div>
+
+    <div id=crt  class=bottomright >
+
+        <div id="system" hidden>
+            <div class="button-container">
+                <button id="aiostop" disabled>AIO ⏏︎</button>
+                <button id="aiopaused_true" disabled>AIO ■</button>
+                <button id="aiopaused_false" disabled>AIO ▶</button>
+                <button id="pygame_mixer_music_pause" disabled>Music ■</button>
+            </div>
+
+            <div class="button-container">
+                <div id=load_min>min</div>
+                <div id=load_avg>avg</div>
+                <div id=load_max>max</div>
+              <button id="load_rst" disabled>RESET</button>
+            </div>
+
+            <div id="level">(battery level unknown)</div>
+            <div id="stateBattery">(charging state unknown)</div>
+
+        </div>
+
+        <div id=box class="emscripten_border" hidden=true>
+
+            <div id="info" class="trinfo"></div>
+
+            <iframe id="iframe" class="framed" name="iframe"
+width="470px" height="90%"
+allowtransparency="true"
+style="z-index: 10;"
+style="background: #FFFFFF;"
+frameborder="1"
+                allowfullscreen="true"
+                webkitallowfullscreen="true"
+                msallowfullscreen="true"
+                mozallowfullscreen="true"
+                sandbox="allow-same-origin allow-top-navigation allow-scripts allow-pointer-lock"
+                allow="autoplay; fullscreen *; geolocation; microphone; camera; midi; monetization; xr-spatial-tracking; gamepad; gyroscope; accelerometer; xr; cross-origin-isolated"
+                src="https://pygame-web.github.io/cdn/0.9.3/empty.html"
+                scrolling="yes">
+            </iframe>
+        </div>
+
+    </div>
+
+
+    <div id="dlg" hidden>
+        <input type="file" id="dlg_multifile" multiple accept="image/*">
+        <label for="dlg_multifile">Select files</label>
+    </div>
+
+    <div id="pyconsole">
+        <div id="terminal" tabIndex=1 align="left"></div>
+    </div>
+
+    <script type="application/javascript">
+
+    globalThis.__canvas_resized = (self, ecw, ech) => {
+        console.warn("TODO: panda3d canvas monitor", self, ecw, ech)
+    }
+
+    async function custom_onload(debug_hidden) {
+        // this is called before anything python is loaded
+        // make your js customization here
+        console.log(__FILE__, "custom_onload")
+
+        pyconsole.hidden = debug_hidden
+        system.hidden = debug_hidden
+        transfer.hidden = debug_hidden
+        info.hidden = debug_hidden
+        box.hidden =  debug_hidden
+
+        show_infobox()
+    }
+
+    function custom_prerun(){
+        // no python main and no (MEMFS + VFS) yet.
+        console.log(__FILE__, "custom_prerun")
+
+    }
+
+    function custom_postrun(){
+        // python main and no VFS filesystem yet.
+        console.log(__FILE__, "custom_postrun")
+
+    }
+
+    function debug() {
+        // allow to gain access to dev tools from js console
+        // but only on desktop. difficult to reach when in iframe
+        python.config.debug = true
+        custom_onload(false)
+        Module.PyRun_SimpleString("shell.uptime()")
+        window_resize()
+    }
+
+    function info_inline(data){
+        document.getElementById("info").innerHTML = data
+    }
+
+    function info_online(url) {
+        // display info about current APK
+        fetch( url /*, options */)
+            .then((response) => response.text())
+            .then((html) => {
+                info_inline(html);
+        })
+        .catch((error) => {
+            console.warn(error);
+        });
+    }
+
+    function frame_online(url) {
+        window.frames["iframe"].location = url;
+    }
+
+    </script>
+
+</body>
+</html>
